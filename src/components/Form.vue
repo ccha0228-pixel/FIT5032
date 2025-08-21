@@ -7,11 +7,12 @@
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="username" class="form-label">Username</label>
-                            <input type="text" class="form-control" id="username" v-model="formData.username">
+                            <input type="text" class="form-control" id="username" v-model="formData.username" required placeholder="Please enter your username" oninvalid="this.setCustomValidity('Please fill out this field')" oninput="this.setCustomValidity('')">
                         </div>
                         <div class="col-md-6">
                             <label for="password" class="form-label">Password</label>
-                            <input type="password" class="form-control" id="password" v-model="formData.password">
+                            <input type="password" class="form-control" id="password" v-model="formData.password" minlength="4" maxlength="20" required placeholder="Please enter your password">
+                            <div v-if="passwordError" style="color: #d32f2f; font-size: 0.9em; margin-top: 2px;">{{ passwordError }}</div>
                         </div>
                     </div>
                     <div class="row mb-3">
@@ -74,9 +75,40 @@ const formData = ref({
     gender: 'male'
 });
 
+
 const submittedCards = ref([]);
+const passwordError = ref('');
+
+function validatePassword(password) {
+    const minLength = 8;
+    if (password.length < minLength) {
+        passwordError.value = 'Password must be at least 8 characters long.';
+        return false;
+    }
+    if (!/[A-Z]/.test(password)) {
+        passwordError.value = 'Password must contain at least one uppercase letter.';
+        return false;
+    }
+    if (!/[a-z]/.test(password)) {
+        passwordError.value = 'Password must contain at least one lowercase letter.';
+        return false;
+    }
+    if (!/\d/.test(password)) {
+        passwordError.value = 'Password must contain at least one number.';
+        return false;
+    }
+    if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+        passwordError.value = 'Password must contain at least one special character.';
+        return false;
+    }
+    passwordError.value = '';
+    return true;
+}
 
 function submitForm() {
+    if (!validatePassword(formData.value.password)) {
+        return;
+    }
     submittedCards.value.push({
         ...formData.value
     });
